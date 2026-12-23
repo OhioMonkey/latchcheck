@@ -1,0 +1,45 @@
+{
+  "name": "latchcheck",
+  "version": "1.0.0",
+  "description": "Defensive website checkup: finds security, design, speed and function problems on your own site and shows the quickest fix for each.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "latchcheck": "bin/latchcheck.js"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node bin/latchcheck.js serve",
+    "test": "node --test test/*.test.js",
+    "build:pages": "node scripts/build-pages.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "docs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OhioMonkey/latchcheck.git"
+  },
+  "keywords": [
+    "security",
+    "website",
+    "scanner",
+    "defensive",
+    "accessibility",
+    "headers",
+    "csp",
+    "owasp"
+  ],
+  "dependencies": {
+    "parse5": "8.1.1"
+  },
+  "optionalDependencies": {
+    "axe-core": "4.12.1",
+    "playwright-core": "1.61.1"
+  }
+}

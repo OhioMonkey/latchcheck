@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latchcheck: a checkup for your website</title>
+<meta name="description" content="Free, open-source checkup for your own website. Finds security, design, speed and function problems, explains how each affects you, and shows the quickest fix.">
+<meta property="og:title" content="Latchcheck: find the open doors on your website">
+<meta property="og:description" content="Free, open-source checkup for your own website, with the quickest fix for every problem.">
+<meta property="og:image" content="https://ohiomonkey.github.io/latchcheck/social.png">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1838" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" class="b1"/><circle cx="16" cy="13" r="4.2" class="b2"/><path d="M14.2 15h3.6l1.7 8.5h-7z" class="b2"/></svg>Latchcheck</a>
+  <nav aria-label="Main">
+    <a href="#/" data-nav="home">Check a site</a>
+    <a href="#/code" data-nav="code">Check code</a>
+    <a href="#/how" data-nav="how">How it works</a>
+    <a href="https://github.com/OhioMonkey/latchcheck" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section id="view-home" class="view">
+  <div class="hero">
+    <div class="pitch">
+      <h1>Find the open doors on your website</h1>
+      <p class="lead">Latchcheck looks your site over the way a careful inspector looks over a house. It shows what is open, how that could hurt you, and the quickest way to close it.</p>
+      <form id="scan-form" novalidate>
+        <label for="address">Website address</label>
+        <div class="field"><input id="address" name="address" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" aria-describedby="scan-msg"><button id="scan-go" class="btn" type="submit">Check site</button></div>
+        <fieldset id="modes">
+          <legend class="sr">Kind of check</legend>
+          <label class="mode"><input type="radio" name="mode" id="mode-visitor" value="visitor" checked><span><b>Visitor check</b> Only what any visitor can see</span></label>
+          <label class="mode"><input type="radio" name="mode" id="mode-owner" value="owner"><span><b>Owner check</b> Also looks for leaked files, unsafe inputs and dead buttons. For your own site only</span></label>
+        </fieldset>
+        <p id="scan-msg" class="msg" role="alert"></p>
+      </form>
+      <div id="static-note" class="note" hidden>
+        <h2>Site checks run on your computer</h2>
+        <p>A browser page is not allowed to inspect other sites, so this part needs the free app. With <a href="https://nodejs.org/" rel="noopener">Node.js</a> installed, paste this in a terminal:</p>
+        <div class="cmd"><pre><code id="run-cmd">npx --yes github:OhioMonkey/latchcheck</code></pre><button type="button" class="copy" data-copy="run-cmd">Copy</button></div>
+        <p class="row"><a class="btn" href="#/sample">See a sample report</a> <a class="btn quiet" href="#/code">Check code right here</a></p>
+      </div>
+      <p id="sample-line" class="small">New here? <a href="#/sample">Look at a sample report</a> first.</p>
+    </div>
+    <div class="scene" id="home-scene"></div>
+  </div>
+
+  <div id="owner-panel" class="band" hidden>
+    <h2 tabindex="-1">Show that the site is yours</h2>
+    <p>The owner check looks harder, so it only runs where the owner has said yes. Do <b>one</b> of these on <b id="own-host"></b>, then continue. You can remove it afterwards.</p>
+    <div class="ways">
+      <div><h3>Add a file</h3><p>Put this text in <code id="own-path"></code></p><div class="cmd"><pre><code id="own-file"></code></pre><button type="button" class="copy" data-copy="own-file">Copy</button></div></div>
+      <div><h3>Or a tag</h3><p>Paste it in the head of your home page</p><div class="cmd"><pre><code id="own-meta"></code></pre><button type="button" class="copy" data-copy="own-meta">Copy</button></div></div>
+      <div><h3>Or a DNS record</h3><p>TXT record named <code id="own-dns-name"></code></p><div class="cmd"><pre><code id="own-dns"></code></pre><button type="button" class="copy" data-copy="own-dns">Copy</button></div></div>
+    </div>
+    <p class="row"><button id="own-go" class="btn" type="button">I added it, start the check</button> <button id="own-cancel" class="btn quiet" type="button">Cancel</button></p>
+    <p id="own-msg" class="msg" role="alert"></p>
+  </div>
+
+  <div class="band parts-band">
+    <h2>What gets looked at</h2>
+    <p class="lead">Pick a part of the house, here or in the picture.</p>
+    <div id="parts" class="parts"></div>
+  </div>
+  <div id="recent" class="band" hidden><h2>Earlier checkups</h2><p class="small">Kept in this browser only.</p><ul id="recent-list" class="recent"></ul></div>
+</section>
+
+<section id="view-run" class="view" hidden>
+  <div class="hero">
+    <div class="pitch">
+      <h1 tabindex="-1" id="run-title">Checking</h1>
+      <p class="lead" id="run-step" role="status">Starting</p>
+      <div class="bar" aria-hidden="true"><i></i></div>
+      <p>This usually takes under a minute. Nothing on the site is changed.</p>
+      <button id="run-stop" class="btn quiet" type="button">Stop</button>
+    </div>
+    <div class="scene" id="run-scene"></div>
+  </div>
+</section>
+
+<section id="view-report" class="view" hidden></section>
+
+<section id="view-code" class="view" hidden>
+  <div class="hero slim">
+    <div class="pitch">
+      <h1>Check the code behind the site</h1>
+      <p class="lead">Some holes never show from outside: glued-together database queries, keys saved in code, tables anyone can read, old packages. This reads your project folder and points to the exact line.</p>
+      <div id="drop" class="drop">
+        <p><b>Drop a project folder here</b></p>
+        <label class="btn" for="folder">Choose a folder</label><input id="folder" class="sr" type="file" webkitdirectory multiple>
+        <p class="small">Files are read by this page and never uploaded. Your browser may still use the word "upload" when it asks.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="online" checked> <span>Look up package versions at osv.dev. Sends package names and versions, nothing else</span></label>
+      <p id="code-msg" class="msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section id="view-how" class="view" hidden>
+  <div class="hero slim"><div class="pitch">
+    <h1>Built to protect, not to break in</h1>
+    <p class="lead">Latchcheck tries the handle and tells the owner if the door opens. It never walks in.</p>
+  </div></div>
+  <div class="band cols">
+    <div><h2>What it will not do</h2>
+      <ul class="plain">
+        <li>It never sends a form, signs in, guesses a password, or changes anything. Only read requests leave the app, and the test browser blocks the rest.</li>
+        <li>The deeper check stays locked until the owner puts a code on the site.</li>
+        <li>It carries no break-in code. If a private file is open, the report names it but never shows or saves what is inside.</li>
+        <li>Keys it finds are masked, so a shared report does not leak them again.</li>
+        <li>It works slowly, with a fixed number of requests, and says who it is.</li>
+      </ul></div>
+    <div><h2>What it cannot promise</h2>
+      <p>No tool finds every hole. Automated checks are good at settings, leaks, known bugs and common coding mistakes. They cannot know that one customer should not see another customer's order.</p>
+      <p>That is why the list below exists. For a site that handles money or health records, also have a person test it.</p>
+      <h2>Use it on</h2>
+      <p>Your own sites, or ones you have permission to check. In many places, testing without permission is against the law.</p></div>
+  </div>
+  <div class="band"><h2>What the research says</h2><p class="lead">Latchcheck is built on how attackers work and how people decide. These findings shaped it.</p>
+    <div class="ways facts">
+      <div><h3>Fear needs a way out</h3><p>Warnings work better when they come with a step people believe they can do. So every problem here sits next to its fix. <a href="https://pubmed.ncbi.nlm.nih.gov/26501228/" rel="noopener">Review of 127 studies</a></p></div>
+      <div><h3>Too many alarms get ignored</h3><p>People tune out warnings after seeing only a few. So guesses are marked, small things are kept apart, and fixes are grouped. <a href="https://www.usenix.org/legacy/event/sec09/tech/full_papers/sunshine.pdf" rel="noopener">Crying Wolf study</a></p></div>
+      <div><h3>Speed beats size</h3><p>Researchers planted 100 cloud keys in public software images. All were used within 15 minutes. Being small does not hide you from a robot. <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-container-image-secret-exposure-ai-keys-20/" rel="noopener">Stony Brook study summary</a></p></div>
+      <div><h3>Hurry and authority work on people</h3><p>Phishing leans on a sender you obey and a reason to rush. Slowing down is a real defence. <a href="https://arxiv.org/abs/2412.18488" rel="noopener">Survey of phishing persuasion</a></p></div>
+      <div><h3>Looks are judged in a blink</h3><p>First opinions form within 17 to 50 milliseconds, and simple, familiar pages do best. <a href="https://research.google/blog/users-love-simple-and-familiar-designs-why-websites-need-to-make-a-great-first-impression/" rel="noopener">Google research</a></p></div>
+      <div><h3>Trust comes from being reachable</h3><p>Clear contact details make a site more believable. Pressure tricks do the opposite once people notice. <a href="https://credibility.stanford.edu/guidelines" rel="noopener">Stanford guidelines</a></p></div>
+    </div></div>
+  <div class="band"><h2>Hand checks</h2><p class="lead">Thirteen things only a person can judge. Tick them off as you go; this browser remembers.</p><div id="hand"></div></div>
+</section>
+</main>
+<footer class="foot"><p>Latchcheck is free and open source under the MIT licence. An automated check cannot find everything.</p><p><a href="https://github.com/OhioMonkey/latchcheck" rel="noopener">Source code</a> <a href="https://github.com/OhioMonkey/latchcheck/issues" rel="noopener">Report a problem</a></p></footer>
+</body>
+</html>
